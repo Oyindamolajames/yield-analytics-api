@@ -8,3 +8,12 @@ wheels/
 
 # Virtual environments
 .venv
+
+
+
+*.pyc
+.env
+.DS_Store
+*.db
+saved_model/
+.pytest_cache/

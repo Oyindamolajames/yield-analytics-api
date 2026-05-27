@@ -64,3 +64,24 @@ def get_current_user(
     if user is None:
         raise credentials_exception
     return user
+
+def require_pro(
+    current_user: db_models.User = Depends(get_current_user)
+) -> db_models.User:
+    if current_user.tier != 'pro':
+        raise HTTPException(
+            status_code=403,
+            detail='This endpoint requires a Pro subscription'
+        )
+    return current_user
+ 
+def require_tier(minimum_tier: str):
+    tier_levels = {'free': 0, 'pro': 1, 'enterprise': 2}
+    def check_tier(
+        current_user: db_models.User = Depends(get_current_user)
+    ) -> db_models.User:
+        if tier_levels.get(current_user.tier, 0) < tier_levels.get(minimum_tier, 0):
+            raise HTTPException(status_code=403,
+                detail=f'Requires {minimum_tier} tier or above')
+        return current_user
+    return check_tier
